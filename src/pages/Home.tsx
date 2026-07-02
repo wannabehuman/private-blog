@@ -6,58 +6,6 @@ import TiltedCard from '@/components/effects/TiltedCard'
 import { useEffect, useState } from 'react'
 import { blogApi, Post } from '@/services/api'
 
-// 가짜 데이터 (데이터 없을 때 레이아웃 확인용)
-const dummyLifePosts = [
-  {
-    id: 999991,
-    title: '성수동 맛집 탐방',
-    slug: 'dummy-1',
-    excerpt: '트렌디한 성수동의 숨은 맛집들을 소개합니다. 감성 넘치는 카페부터 맛집까지 성수동의 모든 것을 담았습니다.',
-    published_at: '2025-10-07',
-    category: { id: 1, name: '맛집', slug: 'restaurant' },
-    image: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=800&h=600&fit=crop'
-  },
-]
-
-const dummyDevPosts = [
-  {
-    id: 999995,
-    title: 'React 18의 새로운 기능들',
-    slug: 'dummy-5',
-    excerpt: 'Concurrent Rendering과 Automatic Batching 등 React 18의 주요 기능을 살펴봅니다',
-    published_at: '2025-10-07',
-    category: { id: 4, name: '프론트엔드', slug: 'frontend' },
-    image: 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?w=800&h=600&fit=crop'
-  },
-  {
-    id: 999996,
-    title: 'Node.js 성능 최적화 팁',
-    slug: 'dummy-6',
-    excerpt: 'Node.js 애플리케이션의 성능을 향상시키는 실전 기법들',
-    published_at: '2025-10-06',
-    category: { id: 5, name: '백엔드', slug: 'backend' },
-    image: 'https://images.unsplash.com/photo-1627398242454-45a1465c2479?w=800&h=600&fit=crop'
-  },
-]
-
-const dummyBandPosts = [
-  { id: 999997, title: '홍대 라이브 클럽 공연', slug: 'dummy-7', excerpt: '인디 밴드의 열정 넘치는 공연 현장을 직접 체험해보세요', published_at: '2025-10-07', image: 'https://images.unsplash.com/photo-1501386761578-eac5c94b800a?w=800&h=600&fit=crop' },
-  { id: 999998, title: '재즈 페스티벌 후기', slug: 'dummy-8', excerpt: '서울 재즈 페스티벌에서 만난 감성적인 순간들', published_at: '2025-10-06', image: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&h=600&fit=crop' },
-  { id: 999999, title: '버스킹 공연 일정', slug: 'dummy-9', excerpt: '이번 주말 거리에서 만나는 음악의 향연', published_at: '2025-10-05', image: 'https://images.unsplash.com/photo-1511379938547-c1f69419868d?w=800&h=600&fit=crop' },
-]
-
-const dummyTheaterPosts = [
-  { id: 1000001, title: '뮤지컬 "킹키부츠" 관람 후기', slug: 'dummy-10', excerpt: '감동적인 스토리와 화려한 퍼포먼스가 어우러진 명작', published_at: '2025-10-07', image: 'https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&h=600&fit=crop' },
-  { id: 1000002, title: '연극 "햄릿" 현대적 해석', slug: 'dummy-11', excerpt: '현대적으로 재해석한 셰익스피어의 고전', published_at: '2025-10-06', image: 'https://images.unsplash.com/photo-1507676184212-d03ab07a01bf?w=800&h=600&fit=crop' },
-  { id: 1000003, title: '대학로 소극장 연극 추천', slug: 'dummy-12', excerpt: '대학로에서 만나는 감성 가득한 작은 공연장', published_at: '2025-10-05', image: 'https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?w=800&h=600&fit=crop' },
-]
-
-const dummyFestivalPosts = [
-  { id: 1000004, title: '부산 불꽃 축제 2025', slug: 'dummy-13', excerpt: '광안리 해변을 수놓는 환상적인 불꽃놀이', published_at: '2025-10-07', image: 'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&h=600&fit=crop' },
-  { id: 1000005, title: '전주 한옥마을 축제', slug: 'dummy-14', excerpt: '전통과 현대가 어우러진 한국의 문화 축제', published_at: '2025-10-06', image: 'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?w=800&h=600&fit=crop' },
-  { id: 1000006, title: '서울 빛초롱 축제', slug: 'dummy-15', excerpt: '청계천을 밝히는 수만 개의 아름다운 등불', published_at: '2025-10-05', image: 'https://images.unsplash.com/photo-1520854221256-17451cc331bf?w=800&h=600&fit=crop' },
-]
-
 export default function Home() {
   const [lifePosts, setLifePosts] = useState<Post[]>([])
   const [devPosts, setDevPosts] = useState<Post[]>([])
@@ -75,28 +23,24 @@ export default function Home() {
           lifeCategories.map(cat => blogApi.getCategoryPosts(cat, 1).catch(() => []))
         )
         const lifeResult = lifeData.flat().slice(0, 1)
-        setLifePosts(lifeResult.length > 0 ? lifeResult : dummyLifePosts as any)
+        setLifePosts(lifeResult)
 
         // 개발 카테고리 - development 전체에서 최신 2개
-        const devResult = await blogApi.getCategoryPosts('development', 2).catch(() => [])
-        setDevPosts(devResult.length > 0 ? devResult : dummyDevPosts as any)
+        const frontResult = await blogApi.getCategoryPosts('frontend', 1).catch(() => [])
+        const backResult = await blogApi.getCategoryPosts('backend', 1).catch(() => [])
+
+        setDevPosts([...frontResult, ...backResult])
 
         // 밴드, 연극, 축제
         const band = await blogApi.getCategoryPosts('band-performance', 3).catch(() => [])
         const theater = await blogApi.getCategoryPosts('theater', 3).catch(() => [])
         const festival = await blogApi.getCategoryPosts('local-festival', 3).catch(() => [])
 
-        setBandPosts(band.length > 0 ? band : dummyBandPosts as any)
-        setTheaterPosts(theater.length > 0 ? theater : dummyTheaterPosts as any)
-        setFestivalPosts(festival.length > 0 ? festival : dummyFestivalPosts as any)
+        setBandPosts(band)
+        setTheaterPosts(theater)
+        setFestivalPosts(festival)
       } catch (error) {
         console.error('Failed to fetch posts:', error)
-        // 에러 발생 시 가짜 데이터 사용
-        setLifePosts(dummyLifePosts as any)
-        setDevPosts(dummyDevPosts as any)
-        setBandPosts(dummyBandPosts as any)
-        setTheaterPosts(dummyTheaterPosts as any)
-        setFestivalPosts(dummyFestivalPosts as any)
       } finally {
         setLoading(false)
       }
@@ -142,7 +86,14 @@ export default function Home() {
               더보기 →
             </Link>
           </div>
-          {lifePosts.length > 0 && (
+          {lifePosts.length === 0 ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>아직 포스트가 없습니다</CardTitle>
+                <CardDescription>곧 업데이트될 예정입니다!</CardDescription>
+              </CardHeader>
+            </Card>
+          ) : (
             <motion.div
               initial={{ opacity: 0, x: -20 }}
               animate={{ opacity: 1, x: 0 }}
@@ -191,8 +142,16 @@ export default function Home() {
               더보기 →
             </Link>
           </div>
-          <div className="space-y-6">
-            {devPosts.map((post, index) => (
+          {devPosts.length === 0 ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>아직 포스트가 없습니다</CardTitle>
+                <CardDescription>곧 업데이트될 예정입니다!</CardDescription>
+              </CardHeader>
+            </Card>
+          ) : (
+            <div className="space-y-6">
+              {devPosts.map((post, index) => (
               <motion.div
                 key={post.id}
                 initial={{ opacity: 0, x: 20 }}
@@ -235,8 +194,9 @@ export default function Home() {
                   </Link>
                 </TiltedCard>
               </motion.div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -250,8 +210,16 @@ export default function Home() {
               더보기 →
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {bandPosts.slice(0, 3).map((post, index) => (
+          {bandPosts.length === 0 ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>아직 포스트가 없습니다</CardTitle>
+                <CardDescription>곧 업데이트될 예정입니다!</CardDescription>
+              </CardHeader>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {bandPosts.slice(0, 3).map((post, index) => (
               <motion.div
                 key={post.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -283,8 +251,9 @@ export default function Home() {
                   </Link>
                 </TiltedCard>
               </motion.div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Theater */}
@@ -295,8 +264,16 @@ export default function Home() {
               더보기 →
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {theaterPosts.slice(0, 3).map((post, index) => (
+          {theaterPosts.length === 0 ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>아직 포스트가 없습니다</CardTitle>
+                <CardDescription>곧 업데이트될 예정입니다!</CardDescription>
+              </CardHeader>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {theaterPosts.slice(0, 3).map((post, index) => (
               <motion.div
                 key={post.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -328,8 +305,9 @@ export default function Home() {
                   </Link>
                 </TiltedCard>
               </motion.div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Local Festival */}
@@ -340,8 +318,16 @@ export default function Home() {
               더보기 →
             </Link>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {festivalPosts.slice(0, 3).map((post, index) => (
+          {festivalPosts.length === 0 ? (
+            <Card>
+              <CardHeader>
+                <CardTitle>아직 포스트가 없습니다</CardTitle>
+                <CardDescription>곧 업데이트될 예정입니다!</CardDescription>
+              </CardHeader>
+            </Card>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {festivalPosts.slice(0, 3).map((post, index) => (
               <motion.div
                 key={post.id}
                 initial={{ opacity: 0, y: 20 }}
@@ -373,8 +359,9 @@ export default function Home() {
                   </Link>
                 </TiltedCard>
               </motion.div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     </div>
